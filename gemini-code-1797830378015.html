@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PERSONAL PORTAL — 個人品牌入口</title>
+  <meta name="description" content="一個簡潔、專業且容易客製化的個人品牌入口網站範本。">
+  <style>
+    /* ==================================================
+       RESET & BASE STYLES
+       ================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      cursor: none !important;
+    }
+
+    body {
+      background-color: #FAF7F5;
+      color: #2D1836;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ==================================================
+       CUSTOM IMAGE CURSOR (狐狸游標 - 已修正點擊穿透)
+       ================================================== */
+    .custom-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 40px;
+      height: 40px;
+      pointer-events: none !important; /* 確保滑鼠事件絕對不會被游標卡住 */
+      z-index: 999999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease-out;
+    }
+
+    .custom-cursor img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none !important;
+      filter: drop-shadow(0 2px 6px rgba(90, 42, 117, 0.3));
+    }
+
+    /* 在行動裝置或觸控螢幕上隱藏自訂游標，並恢復預設 */
+    @media (pointer: coarse) {
+      .custom-cursor {
+        display: none !important;
+      }
+      *, *::before, *::after {
+        cursor: auto !important;
+      }
+    }
+
+    /* ==================================================
+       BACKGROUND VIDEO
+       ================================================== */
+    .bg-video {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      z-index: -1;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      outline: none;
+    }
+
+    /* ==================================================
+       LAYOUT CONTAINER
+       ================================================== */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px 60px 24px;
+    }
+
+    /* ==================================================
+       HEADER
+       ================================================== */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 0;
+      border-bottom: 2px solid #D8CFC4;
+      margin-bottom: 40px;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: #FAF7F5;
+      border: 2px solid #D8CFC4;
+      object-fit: cover;
+      box-shadow: 0 2px 8px rgba(90, 42, 117, 0.15);
+    }
+
+    .header-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #3A1A48;
+    }
+
+    .header-meta {
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: #5C2A75;
+      font-weight: 600;
+    }
+
+    /* ==================================================
+       MAIN CONTENT GRID
+       ================================================== */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 32px;
+    }
+
+    @media (max-width: 868px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ==================================================
+       TEXT BOX / PANEL COMMON BACKGROUND
+       ================================================== */
+    .profile-panel, .social-card, .guestbook-card, .about-card, .modal-card {
+      background: url('https://cdn.phototourl.com/member/2026-10-30-d51d4bf3-5a11-4f12-93a0-8b9d3dc2f2b4.png') no-repeat center center / 100% 100%;
+      border: 2px solid #D8CFC4;
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(90, 42, 117, 0.12);
+      color: #2D1836;
+    }
+
+    /* ==================================================
+       PROFILE PANEL (LEFT)
+       ================================================== */
+    .profile-panel {
+      padding: 36px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      height: fit-content;
+    }
+
+    .avatar-wrapper {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .profile-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background-color: #FAF7F5;
+      border: 3px solid #D8CFC4;
+      object-fit: cover;
+      display: block;
+      box-shadow: 0 6px 20px rgba(60, 20, 80, 0.18);
+    }
+
+    .avatar-upload-hint {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(90, 42, 117, 0.85);
+      color: #FFFFFF;
+      font-size: 11px;
+      padding: 3px 0;
+      border-bottom-left-radius: 60px;
+      border-bottom-right-radius: 60px;
+      opacity: 0.9;
+    }
+
+    .profile-name-en {
+      font-size: 20px;
+      font-weight: 700;
+      color: #3A134C;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .profile-name-zh {
+      font-size: 16px;
+      color: #5A2C70;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .profile-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #FAF7F5;
+      border: 1px solid #D8CFC4;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      color: #5A2C70;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .profile-bio {
+      font-size: 14px;
+      color: #3A1D45;
+      line-height: 1.7;
+      margin-bottom: 24px;
+      text-align: justify;
+      text-justify: inter-ideograph;
+      font-weight: 500;
+    }
+
+    .profile-email {
+      width: 100%;
+      padding: 10px 14px;
+      background-color: #FAF7F5;
+      border: 1px solid #D8CFC4;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #4A225B;
+      word-break: break-all;
+      margin-bottom: 24px;
+      font-weight: 600;
+    }
+
+    .profile-quote {
+      border-top: 1px solid #D8CFC4;
+      padding-top: 20px;
+      width: 100%;
+      font-size: 13px;
+      color: #5A2C70;
+      font-style: italic;
+      line-height: 1.6;
+    }
+
+    .profile-quote-author {
+      display: block;
+      margin-top: 6px;
+      font-size: 12px;
+      color: #6B3B82;
+      font-style: normal;
+      font-weight: 600;
+    }
+
+    /* ==================================================
+       RIGHT CONTENT PANEL
+       ================================================== */
+    .content-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* TABS */
+    .tab-nav {
+      display: flex;
+      gap: 8px;
+      border-bottom: 2px solid #D8CFC4;
+      padding-bottom: 12px;
+    }
+
+    .tab-btn {
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #5A2C70;
+      background-color: #FAF7F5;
+      border: 1px solid #D8CFC4;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      color: #FFFFFF;
+      background-color: #5A2A75;
+      border: 1px solid #4A1F62;
+      box-shadow: 0 4px 12px rgba(90, 42, 117, 0.2);
+    }
+
+    /* TAB CONTENTS */
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* ==================================================
+       SOCIAL LINK CARDS
+       ================================================== */
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .social-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .social-card {
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .social-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 28px rgba(90, 42, 117, 0.2);
+    }
+
+    .social-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .social-card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #3A134C;
+    }
+
+    .social-card-handle {
+      font-size: 12px;
+      color: #6B3B82;
+      font-weight: 600;
+    }
+
+    .social-card-desc {
+      font-size: 13px;
+      color: #4A225B;
+      line-height: 1.5;
+    }
+
+    /* ==================================================
+       GUESTBOOK
+       ================================================== */
+    .guestbook-card {
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+
+    .guestbook-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #3A134C;
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      color: #5A2C70;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      background-color: #FAF7F5;
+      border: 1px solid #D8CFC4;
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #2D1836;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .form-input:focus, .form-textarea:focus {
+      border-color: #5A2A75;
+      background-color: #FFFFFF;
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .textarea-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .char-count {
+      font-size: 12px;
+      color: #6B3B82;
+    }
+
+    .btn-submit {
+      background-color: #5A2A75;
+      color: #FFFFFF;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: background-color 0.2s;
+    }
+
+    .btn-submit:hover {
+      background-color: #4A1F62;
+    }
+
+    .guestbook-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .guestbook-item {
+      background-color: #FAF7F5;
+      border: 1px solid #D8CFC4;
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .guestbook-item-content {
+      flex: 1;
+    }
+
+    .guestbook-item-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .guestbook-item-author {
+      font-size: 14px;
+      font-weight: 700;
+      color: #3A134C;
+    }
+
+    .guestbook-item-date {
+      font-size: 12px;
+      color: #6B3B82;
+    }
+
+    .guestbook-item-message {
+      font-size: 14px;
+      color: #2D1836;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .btn-delete {
+      color: #7A3228;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(122, 50, 40, 0.4);
+      background-color: #FAF7F5;
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #6B3B82;
+      font-size: 14px;
+      background-color: #FAF7F5;
+      border: 1px solid #D8CFC4;
+      border-radius: 12px;
+      font-weight: 500;
+    }
+
+    /* ==================================================
+       ABOUT SECTION
+       ================================================== */
+    .about-card {
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    .about-heading {
+      font-size: 18px;
+      font-weight: 700;
+      color: #3A134C;
+      margin-bottom: 12px;
+    }
+
+    .about-text {
+      font-size: 14px;
+      color: #3A1D45;
+      line-height: 1.8;
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+
+    .metadata-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 24px;
+      border-top: 1px solid #D8CFC4;
+      padding-top: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .metadata-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metadata-item-title {
+      font-size: 12px;
+      color: #6B3B82;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .metadata-item-value {
+      font-size: 14px;
+      color: #3A134C;
+      font-weight: 600;
+    }
+
+    /* ==================================================
+       LINE MODAL
+       ================================================== */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: rgba(45, 24, 54, 0.65);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-card {
+      padding: 32px;
+      width: 90%;
+      max-width: 380px;
+      text-align: center;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #3A134C;
+      margin-bottom: 20px;
+    }
+
+    .qr-container {
+      width: 180px;
+      height: 180px;
+      margin: 0 auto 20px auto;
+      background-color: #FAF7F5;
+      padding: 12px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #D8CFC4;
+    }
+
+    .qr-image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .line-id-box {
+      background-color: #FAF7F5;
+      border: 1px solid #D8CFC4;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #3A134C;
+      margin-bottom: 20px;
+      word-break: break-all;
+      line-height: 1.6;
+      font-weight: 600;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn-modal-copy {
+      flex: 1;
+      background-color: #5A2A75;
+      color: #FFFFFF;
+      font-weight: 600;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .btn-modal-close {
+      flex: 1;
+      background-color: #FAF7F5;
+      border: 1px solid #D8CFC4;
+      color: #3A134C;
+      font-weight: 600;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 自訂圖片游標（狐狸圖示 - 已設定 pointer-events: none） -->
+  <div class="custom-cursor" id="custom-cursor">
+    <img src="https://cdn.imagetourls.com/uploads/tyImg/WOL6Vmaa.png" alt="fox cursor">
+  </div>
+
+  <!-- 固定動態影片背景 -->
+  <video class="bg-video" autoplay loop muted playsinline>
+    <source src="https://mp3tourl.com/videos/1793598157426-828dc450-0f41-4da6-9b9e-47974b1f0134.mp4" type="video/mp4">
+  </video>
+
+  <div class="container">
+    <!-- HEADER -->
+    <header>
+      <div class="header-brand">
+        <img id="header-logo" src="https://cdn.phototourl.com/member/2026-10-30-ecfa27d9-1022-4d2d-87ea-7a34498a4a5b.jpg" alt="Logo" class="header-logo" onclick="triggerAvatarUpload()">
+        <span class="header-title" id="header-brand-title">個人品牌</span>
+      </div>
+      <div class="header-meta">
+        PERSONAL PORTAL / 2026
+      </div>
+    </header>
+
+    <!-- MAIN GRID -->
+    <div class="main-grid">
+
+      <!-- PROFILE PANEL (LEFT) -->
+      <aside class="profile-panel">
+        <div class="avatar-wrapper" onclick="triggerAvatarUpload()" title="點擊更換頭像">
+          <img id="profile-avatar" src="https://cdn.phototourl.com/member/2026-10-30-ecfa27d9-1022-4d2d-87ea-7a34498a4a5b.jpg" alt="Profile Logo" class="profile-avatar">
+          <div class="avatar-upload-hint">更換圖片</div>
+        </div>
+        
+        <!-- HIDDEN FILE INPUT FOR UPLOADING AVATAR -->
+        <input type="file" id="avatar-file-input" accept="image/*" style="display: none;" onchange="handleAvatarUpload(event)">
+        
+        <h1 class="profile-name-en" id="profile-name-en">CHUNG,YA,HSIN</h1>
+        <h2 class="profile-name-zh" id="profile-name-zh">鍾雅欣</h2>
+        
+        <div class="profile-tag" id="profile-location">
+          <span>📍</span> <span id="location-text">台灣</span>
+        </div>
+
+        <p class="profile-bio" id="profile-bio">
+          希望我的陪伴，能撫平你今天所有的疲憊
+        </p>
+
+        <div class="profile-email" id="profile-email">
+          bennycombenny348@gmail.com
+        </div>
+
+        <div class="profile-quote">
+          <p id="profile-quote-text">「當你排除了所有的不可能，無論剩下什麼，就算多麼難以置信，也必定是真相。」</p>
+          <span class="profile-quote-author" id="profile-quote-author">— Sir Arthur Conan Doyle</span>
+        </div>
+      </aside>
+
+      <!-- RIGHT CONTENT PANEL -->
+      <main class="content-panel">
+
+        <!-- TAB NAVIGATION -->
+        <nav class="tab-nav">
+          <button class="tab-btn active" onclick="switchTab('social')">社群連結</button>
+          <button class="tab-btn" onclick="switchTab('guestbook')">留言板</button>
+          <button class="tab-btn" onclick="switchTab('about')">關於我</button>
+        </nav>
+
+        <!-- TAB 1: SOCIAL LINKS -->
+        <section id="tab-social" class="tab-content active">
+          <div class="social-grid">
+
+            <a id="link-instagram" href="https://www.instagram.com/klein_clemence/#" target="_blank" class="social-card">
+              <div class="social-card-header">
+                <span class="social-card-title">Instagram</span>
+                <span class="social-card-handle" id="handle-instagram">@klein_clemence</span>
+              </div>
+              <p class="social-card-desc">分享生活、攝影與創作內容。</p>
+            </a>
+
+            <a id="link-facebook" href="https://www.facebook.com/hydecomhyde" target="_blank" class="social-card">
+              <div class="social-card-header">
+                <span class="social-card-title">Facebook</span>
+                <span class="social-card-handle" id="handle-facebook">hydecomhyde</span>
+              </div>
+              <p class="social-card-desc">文章、近況與社群分享。</p>
+            </a>
+
+            <a id="link-threads" href="https://www.threads.com/@klein_clemence" target="_blank" class="social-card">
+              <div class="social-card-header">
+                <span class="social-card-title">Threads</span>
+                <span class="social-card-handle" id="handle-threads">@klein_clemence</span>
+              </div>
+              <p class="social-card-desc">日常想法與社群互動。</p>
+            </a>
+
+            <div onclick="openLineModal()" class="social-card">
+              <div class="social-card-header">
+                <span class="social-card-title">LINE</span>
+              </div>
+              <p class="social-card-desc">透過 LINE 聯絡。</p>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- TAB 2: GUESTBOOK -->
+        <section id="tab-guestbook" class="tab-content">
+          <div class="guestbook-card">
+            <h3 class="guestbook-title">訪客留言板</h3>
+            <form id="guestbook-form" onsubmit="handleGuestbookSubmit(event)">
+              <div class="form-group">
+                <label class="form-label" for="guest-name">姓名</label>
+                <input type="text" id="guest-name" class="form-input" required maxlength="30" placeholder="請輸入你的姓名">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="guest-message">留言內容</label>
+                <textarea id="guest-message" class="form-textarea" required maxlength="150" placeholder="請輸入留言內容..." oninput="updateCharCount()"></textarea>
+                <div class="textarea-footer">
+                  <span class="char-count" id="char-count">0 / 150</span>
+                  <button type="submit" class="btn-submit">送出留言</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div id="guestbook-list" class="guestbook-list">
+            <!-- Messages rendered here -->
+          </div>
+        </section>
+
+        <!-- TAB 3: ABOUT ME -->
+        <section id="tab-about" class="tab-content">
+          <div class="about-card">
+            <h3 class="about-heading">個人簡介 & 設計理念</h3>
+            <p class="about-text">
+              希望我的陪伴，能撫平你今天所有的疲憊。
+            </p>
+
+            <h3 class="about-heading" style="margin-top: 28px;">關於個人 Logo 識別</h3>
+            <p class="about-text">
+              代表個人的視覺形象識別。
+            </p>
+
+            <div class="metadata-grid">
+              <div>
+                <div class="metadata-item-title">設計風格</div>
+                <div class="metadata-item-value">冰晶紫玫瑰 / 典雅品牌</div>
+              </div>
+              <div>
+                <div class="metadata-item-title">地區</div>
+                <div class="metadata-item-value">台灣</div>
+              </div>
+              <div>
+                <div class="metadata-item-title">聯絡方式</div>
+                <div class="metadata-item-value">Email / LINE / 社群</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- LINE MODAL -->
+  <div id="line-modal" class="modal-overlay" onclick="closeLineModalOnOverlay(event)">
+    <div class="modal-card">
+      <h3 class="modal-title">加入 LINE 好友</h3>
+      
+      <div class="qr-container">
+        <img id="modal-line-qr" src="assets/images/line-qr-placeholder.png" alt="LINE QR Code" class="qr-image" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'150\' height=\'150\' viewBox=\'0 0 150 150\'><rect width=\'150\' height=\'150\' fill=\'%23FAF7F5\'/><text x=\'50%\' y=\'50%\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%235A2C70\' font-size=\'16\'>LINE QR</text></svg>'">
+      </div>
+
+      <div class="line-id-box" id="modal-line-id">
+        LINE 連結已更新<br>請點擊下方直接前往加好友
+      </div>
+
+      <div class="modal-actions">
+        <a id="btn-goto-line" href="https://line.me/ti/p/gkcrVrNJQG" target="_blank" class="btn-modal-copy" style="display: flex; align-items: center; justify-content: center; text-decoration: none;">前往加好友</a>
+        <button class="btn-modal-close" onclick="closeLineModal()">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPT & CONFIGURATION -->
+  <script>
+    /* ==================================================
+       CUSTOM CURSOR SCRIPT
+       ================================================== */
+    document.addEventListener("DOMContentLoaded", () => {
+      const customCursor = document.getElementById('custom-cursor');
+      
+      // Update cursor position
+      document.addEventListener('mousemove', (e) => {
+        customCursor.style.left = e.clientX + 'px';
+        customCursor.style.top = e.clientY + 'px';
+      });
+
+      // Add hover scale effect to interactive elements
+      const interactives = document.querySelectorAll('a, button, input, textarea, .avatar-wrapper, .social-card, .header-logo');
+      interactives.forEach(el => {
+        el.addEventListener('mouseenter', () => {
+          customCursor.style.transform = 'translate(-50%, -50%) scale(1.3)';
+        });
+        el.addEventListener('mouseleave', () => {
+          customCursor.style.transform = 'translate(-50%, -50%) scale(1)';
+        });
+      });
+    });
+
+    /* ==================================================
+       STUDENT CONFIGURATION
+       ================================================== */
+    const STUDENT_CONFIG = {
+      name: "CHUNG,YA,HSIN",
+      chineseName: "鍾雅欣",
+      brand: "個人品牌",
+      location: "台灣",
+      email: "bennycombenny348@gmail.com",
+      instagram: "https://www.instagram.com/klein_clemence/#",
+      instagramUsername: "@klein_clemence",
+      facebook: "https://www.facebook.com/hydecomhyde",
+      facebookUsername: "hydecomhyde",
+      threads: "https://www.threads.com/@klein_clemence",
+      threadsUsername: "@klein_clemence",
+      lineUrl: "https://line.me/ti/p/gkcrVrNJQG",
+      logo: "https://cdn.phototourl.com/member/2026-10-30-ecfa27d9-1022-4d2d-87ea-7a34498a4a5b.jpg",
+      bio: "希望我的陪伴，能撫平你今天所有的疲憊",
+      quote: "當你排除了所有的不可能，無論剩下什麼，就算多麼難以置信，也必定是真相。",
+      quoteAuthor: "Sir Arthur Conan Doyle"
+    };
+
+    /* ==================================================
+       INITIALIZATION & RENDERING
+       ================================================== */
+    document.addEventListener("DOMContentLoaded", function() {
+      // Initialize profile fields
+      document.getElementById("profile-name-en").textContent = STUDENT_CONFIG.name;
+      document.getElementById("profile-name-zh").textContent = STUDENT_CONFIG.chineseName;
+      document.getElementById("header-brand-title").textContent = STUDENT_CONFIG.brand || "個人品牌";
+      document.getElementById("location-text").textContent = STUDENT_CONFIG.location;
+      document.getElementById("profile-bio").textContent = STUDENT_CONFIG.bio;
+      document.getElementById("profile-email").textContent = STUDENT_CONFIG.email;
+
+      // Quote
+      document.getElementById("profile-quote-text").textContent = `「${STUDENT_CONFIG.quote}」`;
+      document.getElementById("profile-quote-author").textContent = `— ${STUDENT_CONFIG.quoteAuthor}`;
+
+      // Logos
+      if (STUDENT_CONFIG.logo) {
+        document.getElementById("header-logo").src = STUDENT_CONFIG.logo;
+        document.getElementById("profile-avatar").src = STUDENT_CONFIG.logo;
+      }
+
+      // Social Links
+      document.getElementById("link-instagram").href = STUDENT_CONFIG.instagram;
+      document.getElementById("handle-instagram").textContent = STUDENT_CONFIG.instagramUsername;
+      
+      document.getElementById("link-facebook").href = STUDENT_CONFIG.facebook;
+      document.getElementById("handle-facebook").textContent = STUDENT_CONFIG.facebookUsername;
+      
+      document.getElementById("link-threads").href = STUDENT_CONFIG.threads;
+      document.getElementById("handle-threads").textContent = STUDENT_CONFIG.threadsUsername;
+
+      // LINE URL Link Config
+      document.getElementById("btn-goto-line").href = STUDENT_CONFIG.lineUrl;
+
+      // Initialize Client Token for Guestbook
+      if (!localStorage.getItem("student_portal_client_token")) {
+        localStorage.setItem("student_portal_client_token", "token_" + Date.now() + "_" + Math.random().toString(36).substr(2, 9));
+      }
+
+      // Render Guestbook
+      renderGuestbook();
+    });
+
+    /* ==================================================
+       AVATAR UPLOAD FUNCTIONALITY
+       ================================================== */
+    function triggerAvatarUpload() {
+      document.getElementById("avatar-file-input").click();
+    }
+
+    function handleAvatarUpload(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const newSrc = e.target.result;
+          document.getElementById("profile-avatar").src = newSrc;
+          const headerLogo = document.getElementById("header-logo");
+          headerLogo.src = newSrc;
+          headerLogo.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    /* ==================================================
+       TAB SWITCHING
+       ================================================== */
+    function switchTab(tabName) {
+      const tabs = ['social', 'guestbook', 'about'];
+      const buttons = document.querySelectorAll('.tab-btn');
+
+      tabs.forEach((tab, index) => {
+        const content = document.getElementById('tab-' + tab);
+        if (tab === tabName) {
+          content.classList.add('active');
+          buttons[index].classList.add('active');
+        } else {
+          content.classList.remove('active');
+          buttons[index].classList.remove('active');
+        }
+      });
+    }
+
+    /* ==================================================
+       LINE MODAL FUNCTIONS
+       ================================================== */
+    function openLineModal() {
+      document.getElementById("line-modal").classList.add("active");
+    }
+
+    function closeLineModal() {
+      document.getElementById("line-modal").classList.remove("active");
+    }
+
+    function closeLineModalOnOverlay(event) {
+      if (event.target.id === "line-modal") {
+        closeLineModal();
+      }
+    }
+
+    /* ==================================================
+       GUESTBOOK FUNCTIONS
+       ================================================== */
+    function updateCharCount() {
+      const message = document.getElementById("guest-message").value;
+      document.getElementById("char-count").textContent = message.length + " / 150";
+    }
+
+    function getGuestbookData() {
+      const data = localStorage.getItem("student_portal_guestbook");
+      return data ? JSON.parse(data) : [];
+    }
+
+    function saveGuestbookData(data) {
+      localStorage.setItem("student_portal_guestbook", JSON.stringify(data));
+    }
+
+    function handleGuestbookSubmit(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById("guest-name");
+      const messageInput = document.getElementById("guest-message");
+
+      const name = nameInput.value.trim();
+      const message = messageInput.value.trim();
+      const clientToken = localStorage.getItem("student_portal_client_token");
+
+      if (!name || !message) return;
+
+      const newEntry = {
+        id: "msg_" + Date.now(),
+        name: name,
+        message: message,
+        date: new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit' }),
+        token: clientToken
+      };
+
+      const currentData = getGuestbookData();
+      currentData.unshift(newEntry);
+      saveGuestbookData(currentData);
+
+      nameInput.value = "";
+      messageInput.value = "";
+      updateCharCount();
+      renderGuestbook();
+    }
+
+    function deleteGuestbookEntry(id) {
+      let currentData = getGuestbookData();
+      currentData = currentData.filter(entry => entry.id !== id);
+      saveGuestbookData(currentData);
+      renderGuestbook();
+    }
+
+    function renderGuestbook() {
+      const listContainer = document.getElementById("guestbook-list");
+      const data = getGuestbookData();
+      const clientToken = localStorage.getItem("student_portal_client_token");
+
+      if (data.length === 0) {
+        listContainer.innerHTML = '<div class="empty-state">目前還沒有留言。</div>';
+        return;
+      }
+
+      listContainer.innerHTML = data.map(entry => {
+        const canDelete = entry.token === clientToken;
+        return `
+          <div class="guestbook-item">
+            <div class="guestbook-item-content">
+              <div class="guestbook-item-header">
+                <span class="guestbook-item-author">${escapeHtml(entry.name)}</span>
+                <span class="guestbook-item-date">${entry.date}</span>
+              </div>
+              <div class="guestbook-item-message">${escapeHtml(entry.message)}</div>
+            </div>
+            ${canDelete ? `<button class="btn-delete" onclick="deleteGuestbookEntry('${entry.id}')">刪除</button>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
